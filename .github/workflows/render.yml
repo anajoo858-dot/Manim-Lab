@@ -1,0 +1,33 @@
+name: Render Manim
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libcairo2-dev libpango1.0-dev ffmpeg
+      - name: Install Manim
+        run: python -m pip install --upgrade pip manim
+      - name: Render animation
+        run: manim -qm main.py HelloManim
+      - name: Upload rendered video
+        uses: actions/upload-artifact@v4
+        with:
+          name: manim-render
+          path: media/videos/main/720p30/HelloManim.mp4
+          if-no-files-found: error
