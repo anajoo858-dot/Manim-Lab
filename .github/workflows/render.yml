@@ -1,4 +1,4 @@
-name: Render Manim
+name: Render Nutella Ad
 on:
   push:
     branches: [main]
@@ -13,21 +13,31 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install system dependencies
+
+      - name: Install system dependencies and Arabic fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y libcairo2-dev libpango1.0-dev ffmpeg
+          sudo apt-get install -y libcairo2-dev libpango1.0-dev ffmpeg fonts-noto-core
+
+      - name: Download ElevenLabs narration
+        run: |
+          mkdir -p assets
+          curl -fL "https://raw.githubusercontent.com/anajoo858-dot/Claude-mp3-idk/main/ElevenLabs_audio_elevenlabs-v4_%5BEnergetic%2C%20eng_2026-12-11T21_14_09.mp3" -o assets/nutella_voice.mp3
+
       - name: Install Manim
         run: python -m pip install --upgrade pip manim
-      - name: Render animation
-        run: manim -qh --fps 60 main.py HelloManim
+
+      - name: Render portrait video
+        run: manim -qh --fps 60 main.py NutellaAd
+
       - name: Upload rendered video
         uses: actions/upload-artifact@v4
         with:
-          name: manim-render-1080p60
-          path: media/videos/main/1080p60/HelloManim.mp4
+          name: nutella-ad-9x16-1080p60
+          path: media/videos/main/1080p60/NutellaAd.mp4
           if-no-files-found: error
