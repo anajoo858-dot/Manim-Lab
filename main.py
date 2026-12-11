@@ -73,7 +73,7 @@ class NutellaAd(Scene):
 
             subtitle = Text(
                 subline, font="Noto Sans Arabic", color=WHITE,
-                font_size=32, text_align="center"
+                font_size=32
             )
             subtitle.scale(min(1.0, 6.2 / max(subtitle.width, 0.01)))
             subtitle.next_to(title, DOWN, buff=0.42)
