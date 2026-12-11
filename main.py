@@ -1,10 +1,6 @@
 from manim import *
 from pathlib import Path
 import subprocess
-from PIL import ImageFile
-
-# The uploaded chat screenshots are compressed thumbnails; tolerate their tail truncation.
-ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 # Portrait video for Shorts / Reels / TikTok.
 config.pixel_width = 1080
@@ -24,6 +20,36 @@ def audio_duration(path):
         capture_output=True, text=True, check=True
     )
     return float(result.stdout.strip())
+
+def make_panel(kind, accent):
+    panel = RoundedRectangle(width=4.75, height=5.25, corner_radius=0.22,
+                             stroke_color=accent, stroke_width=2.5,
+                             fill_color="#19131B", fill_opacity=1)
+    heading = {"channels": "Movie Nights / Minecraft",
+               "giveaway": "Giveaway",
+               "server": "Nutella Community"}[kind]
+    head = Text(heading, font="DejaVu Sans", weight=BOLD, color=WHITE, font_size=20)
+    head.move_to(panel.get_top() + DOWN * 0.48)
+    rule = Line(LEFT * 1.95, RIGHT * 1.95, color="#51414D").next_to(head, DOWN, buff=0.25)
+    rows = {
+        "channels": ["#  Movie Night", "◖  Movie voice", "M I N E C R A F T",
+                     "#  Minecraft News", "#  Server Info", "#  Challenges",
+                     "#  Poll", "#  Data", "#  Tuff Clips", "#  Offers", "#  Suggestions"],
+        "giveaway": ["✦  Nitro Giveaway", "Prize: Nitro for one month",
+                     "Winner: 1", "Ends in: 3 days", " ",
+                     "Press below to enter", "4 entries", "[ Enter giveaway ]"],
+        "server": ["520 Members  •  Community", "#  Feedback", "#  Suggestions",
+                   "#  Server Updates", "#  Rules", "TEMP VOICE",
+                   "◖  Control", "◖  Create", "◖  Voice chat"]
+    }[kind]
+    row_group = VGroup()
+    for row in rows:
+        item = Text(row, font="DejaVu Sans", color="#E7DDE5", font_size=16)
+        item.scale(min(1.0, 4.05 / max(item.width, 0.01)))
+        row_group.add(item)
+    row_group.arrange(DOWN, aligned_edge=LEFT, buff=0.19)
+    row_group.next_to(rule, DOWN, buff=0.28).align_to(panel, LEFT).shift(RIGHT * 0.28)
+    return VGroup(panel, head, rule, row_group)
 
 def make_wumpus():
     # Original code-drawn blue Wumpus-inspired mascot: no external character image.
@@ -105,16 +131,9 @@ class NutellaAd(Scene):
 
             visual = VGroup()
             if image_name:
-                img_path = ASSETS / image_name
-                if img_path.exists():
-                    shot = ImageMobject(str(img_path))
-                    shot.set_height(4.55)
-                    border = RoundedRectangle(width=shot.width + 0.16, height=shot.height + 0.16,
-                                               corner_radius=0.16, stroke_color=accent,
-                                               stroke_width=3, fill_color="#21151E", fill_opacity=1)
-                    shot.move_to(border.get_center())
-                    visual = Group(border, shot).move_to(UP * 0.35 + LEFT * 0.45)
-                    self.play(FadeIn(visual, scale=0.94), run_time=0.45)
+                visual = make_panel(image_name.replace(".jpg", ""), accent)
+                visual.move_to(UP * 0.35 + LEFT * 0.45)
+                self.play(FadeIn(visual, scale=0.94), run_time=0.45)
 
             bubble = RoundedRectangle(width=2.65, height=0.82, corner_radius=0.18,
                                       stroke_color="#A7D8FF", stroke_width=2,
