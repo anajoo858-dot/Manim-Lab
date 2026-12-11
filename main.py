@@ -66,7 +66,7 @@ class NutellaAd(Scene):
         for index, (headline, subline, accent) in enumerate(sections):
             title = Text(
                 headline, font="Noto Sans Arabic", weight=BOLD,
-                color=accent, font_size=54, text_align="center"
+                color=accent, font_size=54
             )
             title.scale(min(1.0, 6.4 / max(title.width, 0.01)))
             title.move_to(UP * 0.85)
@@ -88,7 +88,7 @@ class NutellaAd(Scene):
 
             if index == 1:
                 brand = Text("NUTELLA", font="DejaVu Sans", weight=BOLD,
-                             color=WHITE, font_size=34, letter_spacing=0.12)
+                             color=WHITE, font_size=34)
                 brand.to_edge(UP, buff=0.8)
                 self.play(FadeIn(brand, shift=DOWN * 0.2), run_time=0.35)
             else:
