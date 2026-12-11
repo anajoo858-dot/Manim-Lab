@@ -29,6 +29,9 @@ jobs:
           mkdir -p assets
           curl -fL "https://raw.githubusercontent.com/anajoo858-dot/Claude-mp3-idk/main/ElevenLabs_audio_elevenlabs-v4_%5BEnergetic%2C%20eng_2026-12-11T21_14_09.mp3" -o assets/nutella_voice.mp3
 
+      - name: Shorten narration slightly without changing pitch
+        run: ffmpeg -y -i assets/nutella_voice.mp3 -filter:a "atempo=1.15" -vn assets/nutella_voice_fast.mp3
+
       - name: Install Manim
         run: python -m pip install --upgrade pip manim
 
