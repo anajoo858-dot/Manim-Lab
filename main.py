@@ -1,6 +1,10 @@
 from manim import *
 from pathlib import Path
 import subprocess
+from PIL import ImageFile
+
+# The uploaded chat screenshots are compressed thumbnails; tolerate their tail truncation.
+ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 # Portrait video for Shorts / Reels / TikTok.
 config.pixel_width = 1080
