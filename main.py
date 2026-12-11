@@ -113,7 +113,7 @@ class NutellaAd(Scene):
                                                corner_radius=0.16, stroke_color=accent,
                                                stroke_width=3, fill_color="#21151E", fill_opacity=1)
                     shot.move_to(border.get_center())
-                    visual = VGroup(border, shot).move_to(UP * 0.35 + LEFT * 0.45)
+                    visual = Group(border, shot).move_to(UP * 0.35 + LEFT * 0.45)
                     self.play(FadeIn(visual, scale=0.94), run_time=0.45)
 
             bubble = RoundedRectangle(width=2.65, height=0.82, corner_radius=0.18,
