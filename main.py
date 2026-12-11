@@ -90,7 +90,7 @@ class NutellaAd(Scene):
                     self.play(eyes.animate.stretch_to_fit_height(.015),run_time=.06)
                     self.play(eyes.animate.stretch_to_fit_height(.11),run_time=.06)
             self.wait(max(.05,scene_time-t-.25))
-            self.play(FadeOut(VGroup(image,frame,title,sub)),run_time=.25)
+            self.play(FadeOut(Group(image,frame,title,sub)),run_time=.25)
 
         end=Text("NUTELLA",font="DejaVu Sans",weight=BOLD,color="#E9C8FF",font_size=65)
         end.move_to(UP*1.0)
