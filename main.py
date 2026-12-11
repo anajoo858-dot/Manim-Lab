@@ -135,9 +135,10 @@ class NutellaAd(Scene):
 
             elapsed = 0.45 + cycles * 0.22 + 0.16
             self.wait(max(0.15, durations[i] - elapsed - 0.28))
-            self.play(FadeOut(text_group), FadeOut(bubble_group),
-                      FadeOut(visual) if len(visual) else AnimationGroup(),
-                      run_time=0.28)
+            outro = [FadeOut(text_group), FadeOut(bubble_group)]
+            if len(visual):
+                outro.append(FadeOut(visual))
+            self.play(*outro, run_time=0.28)
 
         self.play(FadeOut(mascot), run_time=0.35)
         self.wait(0.25)
