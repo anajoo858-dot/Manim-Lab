@@ -8,12 +8,12 @@ config.pixel_height = 1920
 config.frame_width = 7.5
 config.frame_height = 13.333333
 config.frame_rate = 60
-config.background_color = "#101018"
+config.background_color = "#10090D"
 
-AUDIO = Path("assets/nutella_voice.mp3")
-MASCOT = Path("assets/mascot.png")
+ASSETS = Path("assets")
+AUDIO = ASSETS / "nutella_voice.mp3"
 
-def audio_duration(path: Path) -> float:
+def audio_duration(path):
     result = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",
          "-of", "default=noprint_wrappers=1:nokey=1", str(path)],
@@ -21,90 +21,123 @@ def audio_duration(path: Path) -> float:
     )
     return float(result.stdout.strip())
 
+def make_wumpus():
+    # Original code-drawn blue Wumpus-inspired mascot: no external character image.
+    blue = "#278BFA"
+    ear_l = Triangle().scale(0.48).set_fill(blue, 1).set_stroke("#8CCBFF", 2)
+    ear_r = Triangle().scale(0.48).set_fill(blue, 1).set_stroke("#8CCBFF", 2)
+    ear_l.move_to(LEFT * 0.52 + UP * 0.82).rotate(-0.22)
+    ear_r.move_to(RIGHT * 0.52 + UP * 0.82).rotate(0.22)
+    body = Circle(radius=0.88).set_fill(blue, 1).set_stroke("#8CCBFF", 3)
+    body.set_sheen(0.25, UL)
+    eyes = VGroup(
+        Circle(radius=0.19).set_fill(WHITE, 1).set_stroke(width=0),
+        Circle(radius=0.19).set_fill(WHITE, 1).set_stroke(width=0),
+    ).arrange(RIGHT, buff=0.24).move_to(UP * 0.20)
+    pupils = VGroup(
+        Circle(radius=0.075).set_fill("#10233E", 1).set_stroke(width=0),
+        Circle(radius=0.075).set_fill("#10233E", 1).set_stroke(width=0),
+    )
+    pupils[0].move_to(eyes[0].get_center() + RIGHT * 0.035 + DOWN * 0.015)
+    pupils[1].move_to(eyes[1].get_center() + RIGHT * 0.035 + DOWN * 0.015)
+    mouth = Ellipse(width=0.34, height=0.13).set_fill("#10233E", 1).set_stroke("#10233E", 1)
+    mouth.move_to(DOWN * 0.30)
+    arms = VGroup(
+        Ellipse(width=0.38, height=0.22).set_fill(blue, 1).set_stroke("#8CCBFF", 2).rotate(0.5),
+        Ellipse(width=0.38, height=0.22).set_fill(blue, 1).set_stroke("#8CCBFF", 2).rotate(-0.5),
+    )
+    arms[0].move_to(LEFT * 0.78 + DOWN * 0.24)
+    arms[1].move_to(RIGHT * 0.78 + DOWN * 0.24)
+    mascot = VGroup(ear_l, ear_r, body, arms, eyes, pupils, mouth)
+    return mascot, mouth, eyes
+
 class NutellaAd(Scene):
     def construct(self):
-        total = audio_duration(AUDIO) if AUDIO.exists() else 48.0
+        total = audio_duration(AUDIO) if AUDIO.exists() else 45.0
         if AUDIO.exists():
             self.add_sound(str(AUDIO))
 
-        # Soft moving background accents.
-        glow1 = Circle(radius=2.7, stroke_width=0, fill_color="#6D28D9", fill_opacity=0.16)
-        glow1.move_to(UP * 4.8 + RIGHT * 2.7)
-        glow2 = Circle(radius=2.2, stroke_width=0, fill_color="#E879F9", fill_opacity=0.12)
-        glow2.move_to(DOWN * 4.4 + LEFT * 2.6)
-        self.add(glow1, glow2)
-        self.play(
-            glow1.animate.shift(DOWN * 1.0 + LEFT * 0.4),
-            glow2.animate.shift(UP * 1.0 + RIGHT * 0.5),
-            run_time=0.8
-        )
+        bg = Rectangle(width=8, height=14).set_fill("#10090D", 1).set_stroke(width=0)
+        glow_a = Circle(radius=3.0).set_fill("#6D28D9", 0.16).set_stroke(width=0)
+        glow_b = Circle(radius=2.5).set_fill("#E879F9", 0.10).set_stroke(width=0)
+        glow_a.move_to(UP * 4.8 + RIGHT * 2.6)
+        glow_b.move_to(DOWN * 4.8 + LEFT * 2.5)
+        self.add(bg, glow_a, glow_b)
+        self.play(glow_a.animate.shift(DOWN * 0.7), glow_b.animate.shift(UP * 0.7), run_time=0.7)
 
-        # The original mascot is loaded automatically when its image is added
-        # to assets/mascot.png. No replacement mascot is generated.
-        mascot = None
-        if MASCOT.exists():
-            mascot = ImageMobject(str(MASCOT))
-            mascot.height = 2.5
-            mascot.to_edge(DOWN, buff=1.0)
-            self.play(FadeIn(mascot, shift=UP * 0.3), run_time=0.7)
+        mascot, mouth, eyes = make_wumpus()
+        mascot.scale(1.18).move_to(DOWN * 4.35 + RIGHT * 2.05)
+        self.play(FadeIn(mascot, shift=UP * 0.35), run_time=0.55)
 
         sections = [
-            ("بتدور على مكان", "تقضي فيه وقت ممتع؟", "#A78BFA"),
-            ("نوتييلا!", "مجتمع مليان حياة وفعاليات", "#F0ABFC"),
-            ("بتحب الأنمي؟", "رومات مخصوصة ليك", "#67E8F9"),
-            ("موڤي نايت", "اتفرجوا على الأفلام سوا", "#FBBF24"),
-            ("جيفاواي وجوايز", "أيوه... نايترو!", "#FB7185"),
-            ("مجتمع محترم", "من غير شتيمة ولا قلة ذوق", "#86EFAC"),
-            ("اتكلم • العب • اتفرج", "واتعرف على صحاب جداد", "#93C5FD"),
-            ("مكانك مستنيك في...", "نوتييلا!", "#E879F9"),
-            ("NUTTS", "أكتر من مجرد سيرفر، دي عيلة!", "#F5D0FE"),
+            ("بتدور على مكان", "تقضي فيه وقت ممتع؟", "#A78BFA", None, "أهلاً بيك!"),
+            ("نوتييلا!", "مجتمع مليان حياة وفعاليات", "#F0ABFC", "server.jpg", "ده سيرفر نوتيلا!"),
+            ("بتحب الأنمي؟", "رومات مخصوصة ليك", "#67E8F9", "channels.jpg", "عندنا رومات كتير!"),
+            ("موڤي نايت", "اتفرجوا على الأفلام سوا", "#FBBF24", "channels.jpg", "وقت الأفلام!"),
+            ("جيفاواي وجوايز", "أيوه... نايترو!", "#FB7185", "giveaway.jpg", "وفيه جيفاواي كمان!"),
+            ("مجتمع محترم", "من غير شتيمة ولا قلة ذوق", "#86EFAC", "server.jpg", "الكل مرحب بيه!"),
+            ("اتكلم • العب • اتفرج", "واتعرف على صحاب جداد", "#93C5FD", "channels.jpg", "هتلاقي ناس شبهك!"),
+            ("مكانك مستنيك في...", "نوتييلا!", "#E879F9", None, "مستنيينك!"),
+            ("NUTTS", "أكتر من مجرد سيرفر، دي عيلة!", "#F5D0FE", "server.jpg", "نشوفك في نوتيلا!"),
         ]
-        weights = [1.0, 1.2, 0.85, 0.9, 1.0, 1.15, 1.2, 0.9, 1.0]
-        usable = max(12.0, total - 1.5)
+        weights = [1.0, 1.2, 0.9, 0.95, 1.05, 1.0, 1.15, 0.9, 1.0]
+        usable = max(12.0, total - 1.25)
         durations = [usable * w / sum(weights) for w in weights]
 
-        for index, (headline, subline, accent) in enumerate(sections):
-            title = Text(
-                headline, font="Noto Sans Arabic", weight=BOLD,
-                color=accent, font_size=54
-            )
-            title.scale(min(1.0, 6.4 / max(title.width, 0.01)))
-            title.move_to(UP * 0.85)
+        for i, (headline, subline, accent, image_name, bubble_text) in enumerate(sections):
+            title = Text(headline, font="Noto Sans Arabic", weight=BOLD,
+                         color=accent, font_size=52)
+            title.scale(min(1.0, 6.45 / max(title.width, 0.01)))
+            title.move_to(UP * 4.25)
 
-            subtitle = Text(
-                subline, font="Noto Sans Arabic", color=WHITE,
-                font_size=32
-            )
+            subtitle = Text(subline, font="Noto Sans Arabic", color=WHITE, font_size=30)
             subtitle.scale(min(1.0, 6.2 / max(subtitle.width, 0.01)))
-            subtitle.next_to(title, DOWN, buff=0.42)
+            subtitle.next_to(title, DOWN, buff=0.35)
 
-            underline = RoundedRectangle(
-                width=2.0, height=0.08, corner_radius=0.04,
-                stroke_width=0, fill_color=accent, fill_opacity=0.95
-            ).next_to(subtitle, DOWN, buff=0.48)
+            underline = RoundedRectangle(width=1.8, height=0.07, corner_radius=0.035,
+                                          stroke_width=0, fill_color=accent, fill_opacity=1)
+            underline.next_to(subtitle, DOWN, buff=0.28)
+            text_group = VGroup(title, subtitle, underline)
 
-            group = VGroup(title, subtitle, underline)
-            group.move_to(UP * 0.35)
+            visual = VGroup()
+            if image_name:
+                img_path = ASSETS / image_name
+                if img_path.exists():
+                    shot = ImageMobject(str(img_path))
+                    shot.set_height(4.55)
+                    border = RoundedRectangle(width=shot.width + 0.16, height=shot.height + 0.16,
+                                               corner_radius=0.16, stroke_color=accent,
+                                               stroke_width=3, fill_color="#21151E", fill_opacity=1)
+                    shot.move_to(border.get_center())
+                    visual = VGroup(border, shot).move_to(UP * 0.35 + LEFT * 0.45)
+                    self.play(FadeIn(visual, scale=0.94), run_time=0.45)
 
-            if index == 1:
-                brand = Text("NUTELLA", font="DejaVu Sans", weight=BOLD,
-                             color=WHITE, font_size=34)
-                brand.to_edge(UP, buff=0.8)
-                self.play(FadeIn(brand, shift=DOWN * 0.2), run_time=0.35)
-            else:
-                brand = None
+            bubble = RoundedRectangle(width=2.65, height=0.82, corner_radius=0.18,
+                                      stroke_color="#A7D8FF", stroke_width=2,
+                                      fill_color="#172A45", fill_opacity=1)
+            bubble_text_mob = Text(bubble_text, font="Noto Sans Arabic",
+                                   color=WHITE, font_size=22)
+            bubble_text_mob.scale(min(1.0, 2.35 / max(bubble_text_mob.width, 0.01)))
+            bubble_group = VGroup(bubble, bubble_text_mob)
+            bubble_group.next_to(mascot, UP, buff=0.18).shift(LEFT * 0.15)
 
-            self.play(
-                FadeIn(group, shift=UP * 0.35),
-                rate_func=rate_functions.ease_out_cubic,
-                run_time=0.55
-            )
-            hold = max(0.25, durations[index] - 1.05)
-            self.wait(hold)
-            self.play(FadeOut(group, shift=DOWN * 0.25), run_time=0.45)
-            if brand is not None:
-                self.play(FadeOut(brand), run_time=0.2)
+            self.play(FadeIn(text_group, shift=UP * 0.25), FadeIn(bubble_group), run_time=0.45)
 
-        if mascot is not None:
-            self.play(FadeOut(mascot), run_time=0.3)
-        self.wait(0.5)
+            # Simple speaking animation: repeated mouth open/close while narration plays.
+            talk_time = min(1.55, max(0.45, durations[i] * 0.30))
+            cycles = max(2, int(talk_time / 0.24))
+            for _ in range(cycles):
+                self.play(mouth.animate.stretch_to_fit_height(0.30), run_time=0.11)
+                self.play(mouth.animate.stretch_to_fit_height(0.12), run_time=0.11)
+            # Blink: briefly narrow both eyes, then restore.
+            self.play(eyes.animate.stretch_to_fit_height(0.08), run_time=0.08)
+            self.play(eyes.animate.stretch_to_fit_height(0.38), run_time=0.08)
+
+            elapsed = 0.45 + cycles * 0.22 + 0.16
+            self.wait(max(0.15, durations[i] - elapsed - 0.28))
+            self.play(FadeOut(text_group), FadeOut(bubble_group),
+                      FadeOut(visual) if len(visual) else AnimationGroup(),
+                      run_time=0.28)
+
+        self.play(FadeOut(mascot), run_time=0.35)
+        self.wait(0.25)
