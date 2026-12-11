@@ -1,0 +1,1 @@
+The ElevenLabs narration is downloaded by GitHub Actions at render time. Add the original Nutella mascot artwork here as mascot.png to include it in the render.
