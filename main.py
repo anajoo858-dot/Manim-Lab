@@ -1,6 +1,8 @@
 from manim import *
 from pathlib import Path
 import subprocess
+from PIL import ImageFile
+ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 config.pixel_width=1080
 config.pixel_height=1920
